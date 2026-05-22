@@ -1,0 +1,12 @@
+logs/
+*.log
+__pycache__/
+*.pyc
+uploads/
+reports/
+*.py.bak
+vuln_write.py
+vuln_write2.py
+ids_write.py
+write_ids.py
+fix_ids.py
