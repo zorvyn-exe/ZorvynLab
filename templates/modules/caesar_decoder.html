@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;padding:20px}
+h2{color:#00ff41;text-shadow:0 0 8px #00ff41;margin-bottom:5px}
+p{color:#444;font-size:11px;margin-bottom:20px}
+.box{background:#0d0d0d;border:1px solid #1a1a1a;padding:20px;border-radius:4px;margin-bottom:15px}
+label{font-size:11px;color:#888;display:block;margin-bottom:8px;letter-spacing:1px}
+textarea,input{color:#00ff41;background:#111;border:1px solid #222;padding:10px;width:100%;margin-bottom:12px;font-family:'Courier New',monospace;font-size:13px}
+.btn{background:transparent;border:1px solid #00ff41;color:#00ff41;padding:10px 25px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:1px;font-size:13px;margin-right:10px}
+.btn:hover{background:#00ff41;color:#000}
+.btn2{border-color:#ffaa00;color:#ffaa00}
+.btn2:hover{background:#ffaa00;color:#000}
+.output{background:#050505;border:1px solid #1a1a1a;padding:20px;margin-top:15px;white-space:pre-wrap;font-size:13px;line-height:1.8}
+.success{color:#00ff41}.warning{color:#ffaa00}.error{color:#ff4444}.info{color:#00aaff}
+.best{background:#001a00;border-left:3px solid #00ff41;padding:8px 12px;margin:4px 0}
+</style>
+</head>
+<body>
+<h2>>> MODULE 06 // CAESAR CIPHER DECODER</h2>
+<p>// Decode caesar cipher using brute force + frequency analysis</p>
+<div class="box">
+<label>// ENTER CIPHERTEXT</label>
+<textarea id="cipher" rows="4" placeholder="Enter encrypted text here..."></textarea>
+<label>// OR ENTER KNOWN SHIFT (0 = auto detect)</label>
+<input type="number" id="shift" placeholder="0 = Auto detect via frequency analysis" min="0" max="25" value="0">
+<button class="btn" onclick="decode()">[ DECODE ]</button>
+<button class="btn btn2" onclick="encode()">[ ENCODE TEXT ]</button>
+</div>
+<div class="output" id="out">// Awaiting input...</div>
+
+<script>
+const engFreq='etaoinshrdlcumwfgypbvkjxqz';
+
+function getFreq(text){
+const count={};
+let total=0;
+text.toLowerCase().split('').forEach(c=>{
+if(/[a-z]/.test(c)){count[c]=(count[c]||0)+1;total++;}
+});
+return {count,total};
+}
+
+function shiftText(text,s){
+return text.split('').map(c=>{
+if(/[a-z]/.test(c))return String.fromCharCode((c.charCodeAt(0)-97-s+26)%26+97);
+if(/[A-Z]/.test(c))return String.fromCharCode((c.charCodeAt(0)-65-s+26)%26+65);
+return c;
+}).join('');
+}
+
+function scoreText(text){
+const common=['the','and','is','in','it','of','to','a','that','was','he','she','for','on','are','with','as','at','be'];
+let score=0;
+const words=text.toLowerCase().split(/\s+/);
+words.forEach(w=>{if(common.includes(w))score+=10;});
+const {count,total}=getFreq(text);
+if(total>0){
+const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);
+if(sorted[0])score+=engFreq.indexOf(sorted[0][0])===0?5:0;
+}
+return score;
+}
+
+function decode(){
+const text=document.getElementById('cipher').value.trim();
+const manualShift=parseInt(document.getElementById('shift').value)||0;
+const out=document.getElementById('out');
+if(!text){out.innerHTML='<span class="error">// ERROR: No ciphertext entered</span>';return;}
+
+const {count,total}=getFreq(text);
+const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);
+const mostFreq=sorted[0]?.[0]||'e';
+const predictedShift=manualShift>0?manualShift:(mostFreq.charCodeAt(0)-'e'.charCodeAt(0)+26)%26;
+
+// Score all shifts
+const scored=[];
+for(let s=0;s<26;s++){
+const decoded=shiftText(text,s);
+scored.push({shift:s,text:decoded,score:scoreText(decoded)});
+}
+scored.sort((a,b)=>b.score-a.score);
+const best=scored[0];
+
+let freqBar='';
+sorted.slice(0,8).forEach(([l,c])=>{
+const pct=Math.round((c/total)*100);
+freqBar+=`  ${l.toUpperCase()} : ${'█'.repeat(Math.min(pct,20))} ${pct}%\n`;
+});
+
+let allShifts='';
+for(let s=0;s<26;s++){
+const decoded=shiftText(text,s);
+const isBest=s===best.shift;
+const preview=decoded.length>50?decoded.substring(0,50)+'...':decoded;
+if(isBest){
+allShifts+=`<span class="best"><span class="success">Shift ${String(s).padStart(2,'0')} [BEST MATCH]:</span> ${preview}</span>\n`;
+}else{
+allShifts+=`<span style="color:#333">Shift ${String(s).padStart(2,'0')}:</span> <span style="color:#555">${preview}</span>\n`;
+}
+}
+
+out.innerHTML=`<span class="info">// CAESAR CIPHER ANALYSIS REPORT</span>
+<span class="success">========================================</span>
+Input Length : ${text.length} characters
+Most Freq Letter: <span class="warning">${mostFreq.toUpperCase()}</span> (assumed = E in English)
+Predicted Shift : <span class="warning">${predictedShift}</span>
+Best Match Shift: <span class="success">${best.shift}</span>
+
+FREQUENCY ANALYSIS:
+${freqBar}
+<span class="success">========================================</span>
+<span class="info">// BEST DECODED RESULT (Shift ${best.shift}):</span>
+<span class="success">${best.text}</span>
+<span class="success">========================================</span>
+ALL SHIFTS:
+${allShifts}`;
+}
+
+function encode(){
+const text=document.getElementById('cipher').value.trim();
+const shift=parseInt(document.getElementById('shift').value)||3;
+const out=document.getElementById('out');
+if(!text){out.innerHTML='<span class="error">// ERROR: No text entered</span>';return;}
+const encoded=shiftText(text,-shift+26);
+out.innerHTML=`<span class="info">// CAESAR CIPHER ENCODER</span>
+<span class="success">========================================</span>
+Original Text : ${text}
+Shift Used    : <span class="warning">${shift}</span>
+<span class="success">Encoded Text  : ${encoded}</span>
+<span class="success">========================================</span>
+// To decode: use shift ${shift} in decoder above`;
+}
+</script>
+</body>
+</html>

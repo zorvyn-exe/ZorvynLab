@@ -1,0 +1,40 @@
+2026-05-20 07:33:33,932 [INFO] Server running at http://0.0.0.0:5000
+2026-05-20 07:33:33,959 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.0.2.15:5000
+2026-05-20 07:33:33,959 [INFO] [33mPress CTRL+C to quit[0m
+2026-05-20 07:33:37,654 [INFO] 127.0.0.1 - - [20/May/2026 07:33:37] "GET / HTTP/1.1" 200 -
+2026-05-20 07:33:38,280 [DEBUG] API /api/stats called: Threats=10, Alerts=6, Blocked=6
+2026-05-20 07:33:38,281 [INFO] 127.0.0.1 - - [20/May/2026 07:33:38] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:40,197 [DEBUG] API /api/stats called: Threats=11, Alerts=7, Blocked=7
+2026-05-20 07:33:40,197 [INFO] 127.0.0.1 - - [20/May/2026 07:33:40] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:42,317 [DEBUG] API /api/stats called: Threats=12, Alerts=8, Blocked=8
+2026-05-20 07:33:42,318 [INFO] 127.0.0.1 - - [20/May/2026 07:33:42] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:44,222 [DEBUG] API /api/stats called: Threats=13, Alerts=9, Blocked=9
+2026-05-20 07:33:44,223 [INFO] 127.0.0.1 - - [20/May/2026 07:33:44] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:46,233 [DEBUG] API /api/stats called: Threats=14, Alerts=10, Blocked=10
+2026-05-20 07:33:46,233 [INFO] 127.0.0.1 - - [20/May/2026 07:33:46] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:48,320 [DEBUG] API /api/stats called: Threats=15, Alerts=11, Blocked=11
+2026-05-20 07:33:48,320 [INFO] 127.0.0.1 - - [20/May/2026 07:33:48] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:50,252 [DEBUG] API /api/stats called: Threats=16, Alerts=12, Blocked=12
+2026-05-20 07:33:50,252 [INFO] 127.0.0.1 - - [20/May/2026 07:33:50] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:52,333 [DEBUG] API /api/stats called: Threats=17, Alerts=13, Blocked=13
+2026-05-20 07:33:52,334 [INFO] 127.0.0.1 - - [20/May/2026 07:33:52] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:53,149 [INFO] Network Scan initiated via API
+2026-05-20 07:33:53,149 [INFO] NetworkScanner: Starting scan on 1 targets
+2026-05-20 07:33:53,150 [INFO] NetworkScanner: Scan complete
+2026-05-20 07:33:53,150 [INFO] Network Scan completed
+2026-05-20 07:33:53,150 [INFO] 127.0.0.1 - - [20/May/2026 07:33:53] "GET /api/network_scan HTTP/1.1" 200 -
+2026-05-20 07:33:53,533 [DEBUG] API /api/stats called: Threats=18, Alerts=14, Blocked=14
+2026-05-20 07:33:53,533 [INFO] 127.0.0.1 - - [20/May/2026 07:33:53] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:54,355 [DEBUG] API /api/stats called: Threats=19, Alerts=15, Blocked=15
+2026-05-20 07:33:54,355 [INFO] 127.0.0.1 - - [20/May/2026 07:33:54] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:56,469 [DEBUG] API /api/stats called: Threats=20, Alerts=16, Blocked=16
+2026-05-20 07:33:56,470 [INFO] 127.0.0.1 - - [20/May/2026 07:33:56] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:33:58,465 [DEBUG] API /api/stats called: Threats=21, Alerts=17, Blocked=17
+2026-05-20 07:33:58,466 [INFO] 127.0.0.1 - - [20/May/2026 07:33:58] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:34:00,486 [DEBUG] API /api/stats called: Threats=22, Alerts=18, Blocked=18
+2026-05-20 07:34:00,487 [INFO] 127.0.0.1 - - [20/May/2026 07:34:00] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:34:02,484 [DEBUG] API /api/stats called: Threats=23, Alerts=19, Blocked=19
+2026-05-20 07:34:02,485 [INFO] 127.0.0.1 - - [20/May/2026 07:34:02] "GET /api/stats HTTP/1.1" 200 -

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;padding:20px}
+h2{color:#00ff41;text-shadow:0 0 8px #00ff41;margin-bottom:5px}
+p{color:#444;font-size:11px;margin-bottom:20px}
+.box{background:#0d0d0d;border:1px solid #1a1a1a;padding:20px;border-radius:4px;margin-bottom:15px}
+label{font-size:11px;color:#888;display:block;margin-bottom:8px;letter-spacing:1px}
+input,select{color:#00ff41;background:#111;border:1px solid #222;padding:8px;width:100%;margin-bottom:12px;font-family:'Courier New',monospace;font-size:13px}
+.btn{background:transparent;border:1px solid #00ff41;color:#00ff41;padding:10px 25px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:1px;font-size:13px}
+.btn:hover{background:#00ff41;color:#000}
+.output{background:#050505;border:1px solid #1a1a1a;padding:15px;margin-top:15px;min-height:200px;white-space:pre-wrap;font-size:13px;line-height:1.8}
+.email-preview{background:#0d0d0d;border:1px solid #222;padding:20px;margin-top:15px;border-radius:4px}
+.email-preview .field{color:#888;font-size:11px;margin-bottom:5px}
+.email-preview .field span{color:#00ff41}
+.email-preview .body{color:#ccc;font-size:13px;margin-top:15px;line-height:1.8;border-top:1px solid #1a1a1a;padding-top:15px}
+.redflags{background:#1a0000;border:1px solid #ff4444;padding:15px;margin-top:15px;border-radius:4px}
+.redflags h4{color:#ff4444;margin-bottom:10px;font-size:12px;letter-spacing:1px}
+.redflags li{color:#ff6666;font-size:12px;margin-bottom:5px;margin-left:15px}
+.success{color:#00ff41}.warning{color:#ffaa00}.error{color:#ff4444}.info{color:#00aaff}
+</style>
+</head>
+<body>
+<h2>>> MODULE 02 // PHISHING EMAIL SIMULATOR</h2>
+<p>// Generate realistic phishing emails for employee awareness training — EDUCATIONAL USE ONLY</p>
+<div class="box">
+<label>// TARGET COMPANY NAME</label>
+<input type="text" id="company" placeholder="e.g. TechCorp Pakistan">
+<label>// EMPLOYEE NAME</label>
+<input type="text" id="employee" placeholder="e.g. Ahmed Khan">
+<label>// ATTACK TYPE</label>
+<select id="type">
+<option value="credential">Credential Harvesting</option>
+<option value="invoice">Fake Invoice / Finance</option>
+<option value="it">IT Department Alert</option>
+<option value="ceo">CEO Fraud / BEC</option>
+<option value="prize">Prize / Reward Scam</option>
+</select>
+<button class="btn" onclick="generate()">[ GENERATE PHISHING EMAIL ]</button>
+</div>
+<div id="result" style="display:none">
+<div class="email-preview" id="preview"></div>
+<div class="redflags" id="flags"></div>
+</div>
+<script>
+function generate(){
+const company=document.getElementById('company').value||'YourCompany';
+const employee=document.getElementById('employee').value||'Employee';
+const type=document.getElementById('type').value;
+const date=new Date().toLocaleDateString();
+const fakeId=Math.floor(Math.random()*90000+10000);
+const templates={
+credential:{
+from:`security-alert@${company.toLowerCase().replace(' ','-')}-verify.net`,
+to:`${employee.toLowerCase().replace(' ','.')}@${company.toLowerCase().replace(' ','')}.com`,
+subject:`⚠️ URGENT: Your ${company} Account Will Be Suspended`,
+body:`Dear ${employee},\n\nWe have detected suspicious login activity on your ${company} account from an unknown device.\n\nLocation: Unknown IP - 185.220.xx.xx\nTime: ${date} - 03:42 AM\n\nYour account will be SUSPENDED within 24 hours unless you verify your identity immediately.\n\n👉 Click here to verify: http://${company.toLowerCase().replace(' ','-')}-secure-login.com/verify\n\nIf you do not verify, your account access will be permanently restricted.\n\nIT Security Team\n${company}`,
+flags:['Sender domain mismatch — not official company domain','Urgency and fear tactics used','Suspicious external verification link','Login from unknown IP — scare tactic','Unusual time (3 AM) mentioned to panic user','No official company branding or logo']
+},
+invoice:{
+from:`accounts@invoice-${company.toLowerCase().replace(' ','')}.net`,
+to:`finance@${company.toLowerCase().replace(' ','')}.com`,
+subject:`Invoice #INV-${fakeId} — Immediate Payment Required`,
+body:`Dear ${employee},\n\nPlease find the attached invoice for professional services rendered last month.\n\nInvoice #: INV-${fakeId}\nAmount Due: PKR 285,000\nDue Date: IMMEDIATE — Overdue\n\nTo avoid late fees and service interruption, please process payment immediately:\n\n👉 Pay Now: http://invoice-payment-secure.net/pay/${fakeId}\n\nFor queries, reply to this email only.\n\nBilling Department\n${company} Finance`,
+flags:['Unexpected invoice with no prior communication','Fake domain used for billing','Urgency — "IMMEDIATE" payment pressure','External payment link to unknown site','Large amount to create panic','"Reply to this email only" — isolating victim']
+},
+it:{
+from:`helpdesk@${company.toLowerCase().replace(' ','-')}-itsupport.com`,
+to:`${employee.toLowerCase().replace(' ','.')}@${company.toLowerCase().replace(' ','')}.com`,
+subject:`ACTION REQUIRED: Password Expires in 2 Hours`,
+body:`Dear ${employee},\n\nThis is an automated notification from ${company} IT Department.\n\nYour network password is set to expire in 2 HOURS. Failure to update will result in immediate account lockout and loss of access to all company systems.\n\nReset your password now:\n👉 http://${company.toLowerCase().replace(' ','-')}-itportal.net/reset\n\nIf you have questions, DO NOT reply — visit the portal directly.\n\nIT Helpdesk\n${company} Technology`,
+flags:['Fake IT support domain','Artificial 2-hour deadline for panic','Threatening account lockout','Fake IT portal link','"DO NOT reply" — preventing verification','Automated tone to seem legitimate']
+},
+ceo:{
+from:`ceo.${company.toLowerCase().replace(' ','')}.office@gmail.com`,
+to:`finance@${company.toLowerCase().replace(' ','')}.com`,
+subject:`Confidential Request — Urgent Wire Transfer`,
+body:`Hi ${employee},\n\nI hope you are well. I need your immediate assistance with a confidential matter.\n\nWe are closing an urgent acquisition deal today and I need you to process a wire transfer of PKR 1,200,000 to our new vendor account.\n\nAccount Details will be sent separately. Please keep this confidential — do not discuss with other colleagues or management.\n\nI am in a meeting and cannot take calls. Please confirm via email only when done.\n\nBest regards,\nCEO\n${company}`,
+flags:['CEO using Gmail — not official company email','Unusual financial request via email','Secrecy requested — "do not discuss"','Urgency — "closing deal today"','Cannot be called — prevents verification','No proper authorization process followed']
+},
+prize:{
+from:`rewards@${company.toLowerCase().replace(' ','-')}-winners.com`,
+to:`${employee.toLowerCase().replace(' ','.')}@${company.toLowerCase().replace(' ','')}.com`,
+subject:`🎉 Congratulations! You Won PKR 50,000 Company Reward`,
+body:`Dear ${employee},\n\nCongratulations! You have been selected as this month's outstanding employee at ${company}!\n\nYour reward: PKR 50,000 Cash Prize 🎉\n\nTo claim your reward, please verify your identity and bank details within 24 hours:\n\n👉 Claim Now: http://company-rewards-claim.net/claim/${fakeId}\n\nYou will need to provide:\n- Full Name\n- CNIC Number\n- Bank Account Details\n- Mobile Number\n\nOffer expires in 24 hours!\n\nHR Department\n${company}`,
+flags:['Too good to be true — unexpected prize','Fake rewards domain','Asking for sensitive personal info (CNIC, bank)','24-hour expiry creates urgency','No official HR communication prior','Collecting identity theft information']
+}
+};
+const t=templates[type];
+document.getElementById('preview').innerHTML=`
+<div class="field">FROM: <span>${t.from}</span></div>
+<div class="field">TO: <span>${t.to}</span></div>
+<div class="field">DATE: <span>${date}</span></div>
+<div class="field">SUBJECT: <span>${t.subject}</span></div>
+<div class="body">${t.body.replace(/\n/g,'<br>')}</div>`;
+document.getElementById('flags').innerHTML=`
+<h4>// ⚠️ RED FLAGS — TEACH EMPLOYEES TO SPOT THESE:</h4>
+<ul>${t.flags.map(f=>`<li>❌ ${f}</li>`).join('')}</ul>`;
+document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

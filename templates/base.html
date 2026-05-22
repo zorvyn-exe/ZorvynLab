@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zorvyn Lab Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* CSS remains unchanged: premium glassmorphic layout */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
+body{background-color:#12161a;color:#e1e3e6;display:flex;min-height:100vh;flex-direction:column;}
+header.global-header,footer.global-footer{width:100%;padding:16px 32px;background:rgba(255,255,255,0.03);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:space-between;}
+footer.global-footer{border-top:1px solid rgba(255,255,255,0.05);border-bottom:none;font-size:0.85rem;color:#a3a6ab;}
+.dashboard-container{display:flex;flex:1;width:100%;overflow:auto;}
+.sidebar{width:240px;background-color:#14181f;padding:24px;display:flex;flex-direction:column;}
+.sidebar h2{color:#d1d4d8;font-weight:700;font-size:1.8rem;margin-bottom:32px;letter-spacing:1px;}
+.sidebar ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.sidebar ul li a{color:#a3a6ab;text-decoration:none;padding:10px 14px;border-radius:6px;display:block;transition:0.2s;font-weight:500;cursor:pointer;}
+.sidebar ul li a:hover{background-color:rgba(255,255,255,0.05);color:#ffffff;}
+.sidebar ul li a.active{border-left:4px solid #4fd1ff;color:#ffffff;font-weight:600;}
+.main-content{flex:1;padding:32px;display:flex;flex-direction:column;gap:24px;}
+@media(max-width:900px){.dashboard-container{flex-direction:column;}.sidebar{width:100%;flex-direction:row;overflow-x:auto;padding:16px;}.sidebar ul{flex-direction:row;gap:10px;}.sidebar ul li a{padding:8px 12px;}}
+</style>
+</head>
+<body>
+
+<header class="global-header">
+<div class="header-title">Zorvyn Lab Dashboard</div>
+<div class="header-status">Status: Online</div>
+</header>
+
+<div class="dashboard-container">
+<aside class="sidebar">
+<h2>Zorvyn Lab</h2>
+<nav>
+<ul>
+                <li><a onclick="loadModule('password_analyzer')">Password Analyzer</a></li>
+<li><a onclick="loadModule('file_id')">File Identifier</a></li>
+<li><a onclick="loadModule('phishing')">Phishing Simulator</a></li>
+<li><a onclick="loadModule('scanner')">Network Scanner</a></li>
+<li><a onclick="loadModule('threat')">Threat Dashboard</a></li>
+</ul>
+</nav>
+</aside>
+
+<main class="main-content" id="module-container">
+<!-- Module content dynamically injected -->
+</main>
+</div>
+
+<footer class="global-footer">
+<div>&copy; 2026 Zorvyn Lab</div>
+<div>All rights reserved.</div>
+</footer>
+
+<script>
+// -------------------------
+// Dynamic Module Loader
+// -------------------------
+async function loadModule(moduleName) {
+    try {
+        const res = await fetch(`/modules/${moduleName}`);
+        if (!res.ok) throw new Error("Module not found");
+        const html = await res.text();
+        document.getElementById('module-container').innerHTML = html;
+
+        // Update sidebar active state
+        document.querySelectorAll('.sidebar ul li a').forEach(a => a.classList.remove('active'));
+        document.querySelector(`.sidebar ul li a[onclick="loadModule('${moduleName}')"]`).classList.add('active');
+    } catch(err) {
+        document.getElementById('module-container').innerHTML = `<p style="color:red;">Error loading module: ${err}</p>`;
+    }
+}
+
+// Load default module on page load
+loadModule('file_id');
+
+// -------------------------
+// Auto-refresh Dashboard Metrics
+// -------------------------
+async function updateDashboardMetrics() {
+    try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) throw new Error("Stats API error");
+        const data = await res.json();
+
+        // Inject metrics if cards exist in DOM
+        const activeCard = document.getElementById('active-threats');
+        const alertsCard = document.getElementById('network-alerts');
+        const blockedCard = document.getElementById('blocked-attacks');
+
+        if (activeCard) activeCard.textContent = data.active_threats;
+        if (alertsCard) alertsCard.textContent = data.network_alerts;
+        if (blockedCard) blockedCard.textContent = data.blocked_attacks;
+    } catch(err) {
+        console.error("Failed to update dashboard metrics:", err);
+    }
+}
+
+// Update metrics every 2 seconds smoothly
+setInterval(updateDashboardMetrics, 2000);
+updateDashboardMetrics(); // Initial call
+</script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+2026-05-20 08:10:58,078 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.0.2.15:5000
+2026-05-20 08:10:58,078 [INFO] [33mPress CTRL+C to quit[0m
+2026-05-20 08:11:02,367 [INFO] 127.0.0.1 - - [20/May/2026 08:11:02] "GET / HTTP/1.1" 200 -
+2026-05-20 08:11:02,478 [INFO] 127.0.0.1 - - [20/May/2026 08:11:02] "GET /modules/file_id HTTP/1.1" 200 -
+2026-05-20 08:11:02,659 [INFO] 127.0.0.1 - - [20/May/2026 08:11:02] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-05-20 08:11:02,950 [INFO] 127.0.0.1 - - [20/May/2026 08:11:02] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:04,826 [INFO] 127.0.0.1 - - [20/May/2026 08:11:04] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:06,874 [INFO] 127.0.0.1 - - [20/May/2026 08:11:06] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:07,111 [INFO] 127.0.0.1 - - [20/May/2026 08:11:07] "GET /modules/phishing HTTP/1.1" 200 -
+2026-05-20 08:11:08,282 [INFO] 127.0.0.1 - - [20/May/2026 08:11:08] "GET /modules/scanner HTTP/1.1" 200 -
+2026-05-20 08:11:08,846 [INFO] 127.0.0.1 - - [20/May/2026 08:11:08] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:09,372 [WARNING] Requested module HTML not found: threat.html
+2026-05-20 08:11:09,373 [INFO] 127.0.0.1 - - [20/May/2026 08:11:09] "[33mGET /modules/threat HTTP/1.1[0m" 404 -
+2026-05-20 08:11:10,785 [WARNING] Requested module HTML not found: threat.html
+2026-05-20 08:11:10,788 [INFO] 127.0.0.1 - - [20/May/2026 08:11:10] "[33mGET /modules/threat HTTP/1.1[0m" 404 -
+2026-05-20 08:11:10,844 [INFO] 127.0.0.1 - - [20/May/2026 08:11:10] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:13,063 [INFO] 127.0.0.1 - - [20/May/2026 08:11:13] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:14,965 [INFO] 127.0.0.1 - - [20/May/2026 08:11:14] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:16,948 [INFO] 127.0.0.1 - - [20/May/2026 08:11:16] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:18,928 [INFO] 127.0.0.1 - - [20/May/2026 08:11:18] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:20,953 [INFO] 127.0.0.1 - - [20/May/2026 08:11:20] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:22,956 [INFO] 127.0.0.1 - - [20/May/2026 08:11:22] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:24,965 [INFO] 127.0.0.1 - - [20/May/2026 08:11:24] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:26,952 [INFO] 127.0.0.1 - - [20/May/2026 08:11:26] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 08:11:28,939 [INFO] 127.0.0.1 - - [20/May/2026 08:11:28] "GET /api/stats HTTP/1.1" 200 -

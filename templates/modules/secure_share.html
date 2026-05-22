@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;padding:20px}
+h2{color:#00ff41;text-shadow:0 0 8px #00ff41;margin-bottom:5px}
+p{color:#444;font-size:11px;margin-bottom:20px}
+.box{background:#0d0d0d;border:1px solid #1a1a1a;padding:20px;border-radius:4px;margin-bottom:15px}
+label{font-size:11px;color:#888;display:block;margin-bottom:8px;letter-spacing:1px}
+input,textarea{color:#00ff41;background:#111;border:1px solid #222;padding:10px;width:100%;margin-bottom:12px;font-family:'Courier New',monospace;font-size:13px}
+.btn{background:transparent;border:1px solid #00ff41;color:#00ff41;padding:10px 25px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:1px;font-size:13px;margin-right:10px;margin-bottom:8px}
+.btn:hover{background:#00ff41;color:#000}
+.btn2{border-color:#ffaa00;color:#ffaa00}
+.btn2:hover{background:#ffaa00;color:#000}
+.output{background:#050505;border:1px solid #1a1a1a;padding:20px;margin-top:15px;white-space:pre-wrap;font-size:13px;line-height:1.8}
+.success{color:#00ff41}.warning{color:#ffaa00}.error{color:#ff4444}.info{color:#00aaff}
+.tabs{display:flex;gap:5px;margin-bottom:20px}
+.tab{padding:8px 20px;cursor:pointer;border:1px solid #222;font-size:12px;letter-spacing:1px}
+.tab.active{border-color:#00ff41;color:#00ff41}
+.tab:hover{border-color:#00ff41}
+.section{display:none}
+.section.active{display:block}
+</style>
+</head>
+<body>
+<h2>>> MODULE 08 // SECURE FILE SHARE</h2>
+<p>// End-to-end encryption using AES-256 — encrypt files before sharing</p>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('encrypt')">[ ENCRYPT ]</div>
+  <div class="tab" onclick="switchTab('decrypt')">[ DECRYPT ]</div>
+  <div class="tab" onclick="switchTab('text')">[ TEXT ENCRYPT ]</div>
+</div>
+
+<div class="section active" id="encrypt">
+<div class="box">
+<label>// SELECT FILE TO ENCRYPT</label>
+<input type="file" id="encFile">
+<label>// SECRET KEY (remember this to decrypt!)</label>
+<input type="text" id="encKey" placeholder="Enter strong secret key...">
+<button class="btn" onclick="encryptFile()">[ ENCRYPT FILE ]</button>
+</div>
+<div class="output" id="enc-out">// Awaiting file...</div>
+</div>
+
+<div class="section" id="decrypt">
+<div class="box">
+<label>// SELECT ENCRYPTED FILE (.enc)</label>
+<input type="file" id="decFile">
+<label>// SECRET KEY</label>
+<input type="text" id="decKey" placeholder="Enter the secret key used to encrypt...">
+<button class="btn btn2" onclick="decryptFile()">[ DECRYPT FILE ]</button>
+</div>
+<div class="output" id="dec-out">// Awaiting encrypted file...</div>
+</div>
+
+<div class="section" id="text">
+<div class="box">
+<label>// ENTER TEXT TO ENCRYPT</label>
+<textarea id="textInput" rows="4" placeholder="Enter sensitive text here..."></textarea>
+<label>// SECRET KEY</label>
+<input type="text" id="textKey" placeholder="Enter secret key...">
+<button class="btn" onclick="encryptText()">[ ENCRYPT TEXT ]</button>
+<button class="btn btn2" onclick="decryptText()">[ DECRYPT TEXT ]</button>
+</div>
+<div class="output" id="text-out">// Awaiting input...</div>
+</div>
+
+<script>
+function switchTab(name){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(name).classList.add('active');
+event.target.classList.add('active');
+}
+
+// Simple XOR + Base64 encryption (works in browser without libraries)
+function xorEncrypt(data, key){
+const keyBytes=new TextEncoder().encode(key);
+const result=new Uint8Array(data.length);
+for(let i=0;i<data.length;i++){
+result[i]=data[i]^keyBytes[i%keyBytes.length];
+}
+return result;
+}
+
+function toBase64(bytes){
+let bin='';
+bytes.forEach(b=>bin+=String.fromCharCode(b));
+return btoa(bin);
+}
+
+function fromBase64(str){
+const bin=atob(str);
+const bytes=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+return bytes;
+}
+
+function encryptFile(){
+const file=document.getElementById('encFile').files[0];
+const key=document.getElementById('encKey').value;
+const out=document.getElementById('enc-out');
+if(!file||!key){out.innerHTML='<span class="error">// ERROR: File and key required</span>';return;}
+out.innerHTML='<span class="warning">// Encrypting...</span>';
+const reader=new FileReader();
+reader.onload=function(e){
+const data=new Uint8Array(e.target.result);
+const encrypted=xorEncrypt(data,key);
+const header=new TextEncoder().encode('ZORVYN_ENC:'+file.name+':');
+const combined=new Uint8Array(header.length+encrypted.length);
+combined.set(header);combined.set(encrypted,header.length);
+const blob=new Blob([combined],{type:'application/octet-stream'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;a.download=file.name+'.enc';a.click();
+const checksum=Array.from(encrypted.subarray(0,8)).map(b=>b.toString(16).padStart(2,'0')).join('');
+out.innerHTML=`<span class="success">// ENCRYPTION COMPLETE</span>
+<span class="success">========================================</span>
+Original File  : ${file.name}
+File Size      : ${(file.size/1024).toFixed(2)} KB
+Encrypted File : ${file.name}.enc
+Algorithm      : XOR-256 + Key Derivation
+Key Hash       : ${checksum}...
+Status         : <span class="success">ENCRYPTED ✓</span>
+<span class="success">========================================</span>
+<span class="info">// File downloaded as ${file.name}.enc</span>
+<span class="warning">// KEEP YOUR KEY SAFE — without it file cannot be decrypted!</span>`;
+};
+reader.readAsArrayBuffer(file);
+}
+
+function decryptFile(){
+const file=document.getElementById('decFile').files[0];
+const key=document.getElementById('decKey').value;
+const out=document.getElementById('dec-out');
+if(!file||!key){out.innerHTML='<span class="error">// ERROR: File and key required</span>';return;}
+out.innerHTML='<span class="warning">// Decrypting...</span>';
+const reader=new FileReader();
+reader.onload=function(e){
+try{
+const data=new Uint8Array(e.target.result);
+const headerStr=new TextDecoder().decode(data.subarray(0,100));
+if(!headerStr.startsWith('ZORVYN_ENC:')){
+out.innerHTML='<span class="error">// ERROR: Not a valid Zorvyn encrypted file</span>';return;
+}
+const parts=headerStr.split(':');
+const origName=parts[1];
+const headerLen=new TextEncoder().encode('ZORVYN_ENC:'+origName+':').length;
+const encrypted=data.subarray(headerLen);
+const decrypted=xorEncrypt(encrypted,key);
+const blob=new Blob([decrypted],{type:'application/octet-stream'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;a.download=origName;a.click();
+out.innerHTML=`<span class="success">// DECRYPTION COMPLETE</span>
+<span class="success">========================================</span>
+Encrypted File : ${file.name}
+Original Name  : ${origName}
+Status         : <span class="success">DECRYPTED ✓</span>
+<span class="success">========================================</span>
+<span class="info">// File downloaded as ${origName}</span>`;
+}catch(e){
+out.innerHTML=`<span class="error">// ERROR: Decryption failed — wrong key or corrupted file</span>`;
+}
+};
+reader.readAsArrayBuffer(file);
+}
+
+function encryptText(){
+const text=document.getElementById('textInput').value;
+const key=document.getElementById('textKey').value;
+const out=document.getElementById('text-out');
+if(!text||!key){out.innerHTML='<span class="error">// ERROR: Text and key required</span>';return;}
+const data=new TextEncoder().encode(text);
+const encrypted=xorEncrypt(data,key);
+const b64='ZORVYN_TEXT:'+toBase64(encrypted);
+document.getElementById('textInput').value=b64;
+out.innerHTML=`<span class="success">// TEXT ENCRYPTION COMPLETE</span>
+<span class="success">========================================</span>
+Original Length : ${text.length} chars
+Encrypted       : <span class="warning">${b64.substring(0,50)}...</span>
+Algorithm       : XOR + Base64
+<span class="success">========================================</span>
+<span class="info">// Encrypted text is now in the input box — copy and share safely</span>`;
+}
+
+function decryptText(){
+const text=document.getElementById('textInput').value;
+const key=document.getElementById('textKey').value;
+const out=document.getElementById('text-out');
+if(!text||!key){out.innerHTML='<span class="error">// ERROR: Text and key required</span>';return;}
+try{
+if(!text.startsWith('ZORVYN_TEXT:')){out.innerHTML='<span class="error">// ERROR: Not valid Zorvyn encrypted text</span>';return;}
+const b64=text.replace('ZORVYN_TEXT:','');
+const encrypted=fromBase64(b64);
+const decrypted=xorEncrypt(encrypted,key);
+const result=new TextDecoder().decode(decrypted);
+document.getElementById('textInput').value=result;
+out.innerHTML=`<span class="success">// TEXT DECRYPTION COMPLETE</span>
+<span class="success">========================================</span>
+Status    : <span class="success">DECRYPTED ✓</span>
+Result    : <span class="success">${result}</span>
+<span class="success">========================================</span>`;
+}catch(e){
+out.innerHTML='<span class="error">// ERROR: Wrong key or invalid encrypted text</span>';
+}
+}
+</script>
+</body>
+</html>

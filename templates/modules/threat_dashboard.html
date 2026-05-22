@@ -1,0 +1,142 @@
+<style>
+#td-wrap{font-family:'Courier New',monospace;background:#0a0a0f;color:#00ff41;padding:28px;border-radius:10px;border:1px solid #ff444433;min-height:400px;}
+#td-wrap h2{font-size:1.4rem;margin-bottom:6px;color:#ff4444;letter-spacing:2px;}
+#td-wrap .subtitle{color:#555;font-size:0.8rem;margin-bottom:24px;}
+.td-stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+.td-card{background:#0d0d15;border:1px solid #ffffff11;border-radius:8px;padding:14px 20px;flex:1;min-width:130px;text-align:center;}
+.td-card .td-num{font-size:2rem;font-weight:bold;color:#ff4444;}
+.td-card .td-label{font-size:0.75rem;color:#555;margin-top:4px;letter-spacing:1px;}
+.td-controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.td-filter{background:#111;border:1px solid #ff444455;color:#ff4444;padding:8px 14px;border-radius:6px;font-family:'Courier New',monospace;font-size:0.85rem;outline:none;}
+.td-filter option{background:#111;}
+.td-btn{background:transparent;border:1px solid #ff4444;color:#ff4444;padding:8px 18px;border-radius:6px;font-family:'Courier New',monospace;font-size:0.85rem;cursor:pointer;transition:0.2s;letter-spacing:1px;}
+.td-btn:hover{background:#ff444422;}
+.td-btn.green{border-color:#00ff41;color:#00ff41;}
+.td-btn.green:hover{background:#00ff4122;}
+#td-terminal{background:#05050a;border:1px solid #ff444422;border-radius:6px;padding:16px;min-height:260px;max-height:400px;overflow-y:auto;font-size:0.8rem;line-height:1.8;}
+.log-error{color:#ff4444;}
+.log-warn{color:#ffaa00;}
+.log-fail{color:#ff6666;}
+.log-info{color:#4fd1ff;}
+.log-source{color:#555;font-size:0.75rem;}
+.log-none{color:#333;}
+.blink{animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+.td-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.7rem;margin-right:6px;}
+.badge-error{background:#ff444433;color:#ff4444;border:1px solid #ff444466;}
+.badge-warn{background:#ffaa0033;color:#ffaa00;border:1px solid #ffaa0066;}
+.badge-fail{background:#ff666633;color:#ff6666;border:1px solid #ff666666;}
+.badge-info{background:#4fd1ff22;color:#4fd1ff;border:1px solid #4fd1ff44;}
+</style>
+
+<div id="td-wrap">
+  <h2>[ THREAT DASHBOARD ]</h2>
+  <p class="subtitle">// Live System Log Monitor — Zorvyn Lab Module 04</p>
+
+  <div class="td-stats">
+    <div class="td-card">
+      <div class="td-num" id="td-total">—</div>
+      <div class="td-label">TOTAL THREATS</div>
+    </div>
+    <div class="td-card">
+      <div class="td-num" style="color:#ff4444;" id="td-errors">—</div>
+      <div class="td-label">ERRORS</div>
+    </div>
+    <div class="td-card">
+      <div class="td-num" style="color:#ffaa00;" id="td-warns">—</div>
+      <div class="td-label">WARNINGS</div>
+    </div>
+    <div class="td-card">
+      <div class="td-num" style="color:#ff6666;" id="td-fails">—</div>
+      <div class="td-label">FAILURES</div>
+    </div>
+  </div>
+
+  <div class="td-controls">
+    <select class="td-filter" id="td-source-filter" onchange="applyFilter()">
+      <option value="all">ALL SOURCES</option>
+      <option value="syslog">syslog</option>
+      <option value="auth.log">auth.log</option>
+      <option value="kern.log">kern.log</option>
+    </select>
+    <select class="td-filter" id="td-type-filter" onchange="applyFilter()">
+      <option value="all">ALL TYPES</option>
+      <option value="error">ERROR</option>
+      <option value="fail">FAIL</option>
+      <option value="warn">WARN</option>
+    </select>
+    <button class="td-btn green" onclick="fetchLogs()">[ REFRESH ]</button>
+    <button class="td-btn" onclick="clearTerminal()">[ CLEAR ]</button>
+  </div>
+
+  <div id="td-terminal">
+    <span class="log-info">// Threat Dashboard initializing...<span class="blink">▋</span></span><br>
+  </div>
+</div>
+
+<script>
+let allLogs = [];
+
+async function fetchLogs() {
+  const term = document.getElementById('td-terminal');
+  term.innerHTML = '<span class="log-info">// Fetching system logs... <span class="blink">▋</span></span><br>';
+
+  try {
+    const res = await fetch('/api/threat-logs');
+    const data = await res.json();
+    allLogs = data.logs || [];
+    updateStats(allLogs);
+    applyFilter();
+  } catch(e) {
+    term.innerHTML += `<span class="log-error">// FATAL: ${e.message}</span><br>`;
+  }
+}
+
+function updateStats(logs) {
+  document.getElementById('td-total').textContent = logs.length;
+  document.getElementById('td-errors').textContent = logs.filter(l => /error/i.test(l.message)).length;
+  document.getElementById('td-warns').textContent = logs.filter(l => /warn/i.test(l.message)).length;
+  document.getElementById('td-fails').textContent = logs.filter(l => /fail/i.test(l.message)).length;
+}
+
+function applyFilter() {
+  const src = document.getElementById('td-source-filter').value;
+  const type = document.getElementById('td-type-filter').value;
+  const term = document.getElementById('td-terminal');
+
+  let filtered = allLogs;
+  if (src !== 'all') filtered = filtered.filter(l => l.source === src);
+  if (type !== 'all') filtered = filtered.filter(l => new RegExp(type, 'i').test(l.message));
+
+  term.innerHTML = '';
+
+  if (filtered.length === 0) {
+    term.innerHTML = '<span class="log-none">// No matching threats found.</span><br>';
+    return;
+  }
+
+  filtered.forEach(log => {
+    let cls = 'log-info';
+    let badge = 'badge-info';
+    let label = 'INFO';
+    if (/error/i.test(log.message))  { cls = 'log-error'; badge = 'badge-error'; label = 'ERROR'; }
+    else if (/fail/i.test(log.message))   { cls = 'log-fail';  badge = 'badge-fail';  label = 'FAIL';  }
+    else if (/warn/i.test(log.message))   { cls = 'log-warn';  badge = 'badge-warn';  label = 'WARN';  }
+
+    term.innerHTML += `<span class="log-source">[${log.source}]</span> <span class="td-badge ${badge}">${label}</span><span class="${cls}">${escHtml(log.message)}</span><br>`;
+  });
+
+  term.scrollTop = term.scrollHeight;
+}
+
+function clearTerminal() {
+  document.getElementById('td-terminal').innerHTML = '<span class="log-none">// Terminal cleared.</span><br>';
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+fetchLogs();
+setInterval(fetchLogs, 10000);
+</script>

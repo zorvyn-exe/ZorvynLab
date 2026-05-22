@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;padding:20px}
+h2{color:#00ff41;text-shadow:0 0 8px #00ff41;margin-bottom:5px}
+p{color:#444;font-size:11px;margin-bottom:20px}
+.box{background:#0d0d0d;border:1px solid #1a1a1a;padding:20px;border-radius:4px;margin-bottom:15px}
+label{font-size:11px;color:#888;display:block;margin-bottom:8px;letter-spacing:1px}
+textarea{color:#00ff41;background:#111;border:1px solid #222;padding:10px;width:100%;margin-bottom:12px;font-family:'Courier New',monospace;font-size:12px}
+.btn{background:transparent;border:1px solid #00ff41;color:#00ff41;padding:10px 25px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:1px;font-size:13px;margin-right:10px}
+.btn:hover{background:#00ff41;color:#000}
+.btn2{border-color:#ffaa00;color:#ffaa00}
+.btn2:hover{background:#ffaa00;color:#000}
+.output{background:#050505;border:1px solid #1a1a1a;padding:20px;margin-top:15px;white-space:pre-wrap;font-size:13px;line-height:1.8}
+.success{color:#00ff41}.warning{color:#ffaa00}.error{color:#ff4444}.info{color:#00aaff}
+</style>
+</head>
+<body>
+<h2>>> MODULE 07 // DDOS ATTACK DETECTOR</h2>
+<p>// Analyze server logs to detect DDoS patterns — Blue Team Tool</p>
+<div class="box">
+<label>// PASTE SERVER ACCESS LOGS (or click LOAD SAMPLE)</label>
+<textarea id="logs" rows="8" placeholder="192.168.1.1 - - [21/May/2026:10:00:01] GET / HTTP/1.1 200&#10;192.168.1.2 - - [21/May/2026:10:00:01] GET / HTTP/1.1 200"></textarea>
+<button class="btn" onclick="detect()">[ ANALYZE LOGS ]</button>
+<button class="btn btn2" onclick="loadSample()">[ LOAD SAMPLE ATTACK ]</button>
+</div>
+<div class="output" id="out">// Awaiting log data...</div>
+
+<script>
+function loadSample(){
+let logs='';
+// Normal traffic
+for(let i=0;i<10;i++){
+logs+=`192.168.1.${Math.floor(Math.random()*50+1)} - - [21/May/2026:10:00:0${i}] "GET /index.html HTTP/1.1" 200 1234\n`;
+}
+// DDoS attacker IPs
+for(let i=0;i<80;i++){
+logs+=`185.220.101.${Math.floor(Math.random()*5+1)} - - [21/May/2026:10:00:${String(i%60).padStart(2,'0')}] "GET / HTTP/1.1" 200 512\n`;
+}
+for(let i=0;i<60;i++){
+logs+=`45.33.32.${Math.floor(Math.random()*3+1)} - - [21/May/2026:10:00:${String(i%60).padStart(2,'0')}] "GET /login HTTP/1.1" 429 0\n`;
+}
+for(let i=0;i<40;i++){
+logs+=`103.21.244.${Math.floor(Math.random()*3+1)} - - [21/May/2026:10:00:${String(i%60).padStart(2,'0')}] "POST /api HTTP/1.1" 503 0\n`;
+}
+document.getElementById('logs').value=logs;
+}
+
+function detect(){
+const logs=document.getElementById('logs').value.trim();
+const out=document.getElementById('out');
+if(!logs){out.innerHTML='<span class="error">// ERROR: No log data provided</span>';return;}
+
+const lines=logs.split('\n').filter(l=>l.trim());
+const ipCount={};
+const ipRequests={};
+const statusCount={};
+const endpoints={};
+
+lines.forEach(line=>{
+// Extract IP
+const ipMatch=line.match(/^(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/);
+if(ipMatch){
+const ip=ipMatch[1];
+ipCount[ip]=(ipCount[ip]||0)+1;
+if(!ipRequests[ip])ipRequests[ip]=[];
+ipRequests[ip].push(line);
+}
+// Extract status code
+const statusMatch=line.match(/" (\d{3}) /);
+if(statusMatch)statusCount[statusMatch[1]]=(statusCount[statusMatch[1]]||0)+1;
+// Extract endpoint
+const epMatch=line.match(/"(?:GET|POST|PUT|DELETE) ([^\s]+)/);
+if(epMatch)endpoints[epMatch[1]]=(endpoints[epMatch[1]]||0)+1;
+});
+
+const totalReqs=lines.length;
+const uniqueIPs=Object.keys(ipCount).length;
+const avgReqs=totalReqs/uniqueIPs;
+const threshold=Math.max(avgReqs*3,10);
+
+const suspicious=Object.entries(ipCount)
+.filter(([,c])=>c>=threshold)
+.sort((a,b)=>b[1]-a[1]);
+
+const topEndpoints=Object.entries(endpoints)
+.sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+const s429=statusCount['429']||0;
+const s503=statusCount['503']||0;
+const ddosLikely=suspicious.length>3||(s429+s503)>totalReqs*0.1;
+
+let suspiciousHTML='';
+suspicious.forEach(([ip,count])=>{
+const pct=((count/totalReqs)*100).toFixed(1);
+const bar='█'.repeat(Math.min(Math.round(pct/2),30));
+suspiciousHTML+=`<span class="error">[THREAT] ${ip}</span> — ${count} reqs (${pct}%) ${bar}\n`;
+});
+
+let endpointHTML='';
+topEndpoints.forEach(([ep,count])=>{
+endpointHTML+=`  ${ep.padEnd(20)} : ${count} hits\n`;
+});
+
+out.innerHTML=`<span class="info">// DDOS DETECTION ANALYSIS REPORT</span>
+<span class="success">========================================</span>
+Total Requests : ${totalReqs}
+Unique IPs     : ${uniqueIPs}
+Avg Req/IP     : ${avgReqs.toFixed(1)}
+Threshold      : ${threshold.toFixed(0)} req/IP
+Status 429     : <span class="warning">${s429}</span> (Too Many Requests)
+Status 503     : <span class="warning">${s503}</span> (Service Unavailable)
+<span class="success">========================================</span>
+ATTACK STATUS: ${ddosLikely?'<span class="error">⚠️  DDOS ATTACK DETECTED!</span>':'<span class="success">✓ Traffic appears normal</span>'}
+<span class="success">========================================</span>
+${suspicious.length>0?`SUSPICIOUS IPs (${suspicious.length} found):\n${suspiciousHTML}`:'<span class="success">// No suspicious IPs detected</span>'}
+<span class="success">========================================</span>
+TOP TARGETED ENDPOINTS:
+${endpointHTML}
+<span class="success">========================================</span>
+${ddosLikely?`RECOMMENDED ACTIONS:
+<span class="warning">[!]</span> Block suspicious IPs via firewall
+<span class="warning">[!]</span> Enable rate limiting on server
+<span class="warning">[!]</span> Contact ISP for upstream filtering
+<span class="warning">[!]</span> Enable CDN DDoS protection (Cloudflare)
+<span class="warning">[!]</span> Analyze and null-route top attacker IPs`:'<span class="success">// No action required. Monitor continues.</span>'}`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;padding:20px}
+h2{color:#00ff41;text-shadow:0 0 8px #00ff41;margin-bottom:5px}
+p{color:#444;font-size:11px;margin-bottom:20px}
+.box{background:#0d0d0d;border:1px solid #1a1a1a;padding:20px;border-radius:4px;margin-bottom:15px}
+label{font-size:11px;color:#888;display:block;margin-bottom:8px;letter-spacing:1px}
+input[type=file]{color:#00ff41;background:#111;border:1px solid #222;padding:8px;width:100%;margin-bottom:12px}
+.btn{background:transparent;border:1px solid #00ff41;color:#00ff41;padding:10px 25px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:1px;font-size:13px}
+.btn:hover{background:#00ff41;color:#000}
+.output{background:#050505;border:1px solid #1a1a1a;padding:15px;margin-top:15px;min-height:150px;white-space:pre-wrap;font-size:13px;line-height:1.6}
+.success{color:#00ff41}.warning{color:#ffaa00}.error{color:#ff4444}.info{color:#00aaff}
+</style>
+</head>
+<body>
+<h2>>> MODULE 01 // FILE TYPE IDENTIFIER</h2>
+<p>// Identifies real file type using magic numbers — not file extension</p>
+<div class="box">
+<label>// UPLOAD FILE FOR ANALYSIS</label>
+<input type="file" id="fileInput">
+<button class="btn" onclick="identify()">[ ANALYZE FILE ]</button>
+<div class="output" id="out">// Awaiting file...</div>
+</div>
+<script>
+function identify(){
+const file=document.getElementById('fileInput').files[0];
+const out=document.getElementById('out');
+if(!file){out.innerHTML='<span class="error">// ERROR: No file selected</span>';return;}
+const reader=new FileReader();
+reader.onload=function(e){
+const bytes=new Uint8Array(e.target.result).subarray(0,12);
+const hex=Array.from(bytes).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+const h=Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
+let type='UNKNOWN',category='',risk='LOW',desc='';
+if(h.startsWith('ffd8ff')){type='JPEG IMAGE';category='Image';desc='Standard JPEG photo file'}
+else if(h.startsWith('89504e47')){type='PNG IMAGE';category='Image';desc='Portable Network Graphics'}
+else if(h.startsWith('47494638')){type='GIF IMAGE';category='Image';desc='Graphics Interchange Format'}
+else if(h.startsWith('25504446')){type='PDF DOCUMENT';category='Document';desc='Portable Document Format'}
+else if(h.startsWith('504b0304')){type='ZIP / OFFICE DOC';category='Archive';desc='ZIP archive or MS Office document (docx/xlsx)'}
+else if(h.startsWith('4d5a')){type='WINDOWS EXECUTABLE';category='Executable';risk='HIGH';desc='PE format — potential malware risk'}
+else if(h.startsWith('7f454c46')){type='ELF BINARY (LINUX)';category='Executable';risk='HIGH';desc='Linux executable binary'}
+else if(h.startsWith('52494646')){type='WAV/AVI MEDIA';category='Media';desc='RIFF container — audio or video'}
+else if(h.startsWith('49443303')||h.startsWith('fffb')||h.startsWith('fff3')){type='MP3 AUDIO';category='Media';desc='MPEG audio file'}
+else if(h.startsWith('000001ba')||h.startsWith('000001b3')){type='MPEG VIDEO';category='Media';desc='MPEG video stream'}
+else if(h.startsWith('1f8b08')){type='GZIP ARCHIVE';category='Archive';desc='GNU zip compressed file'}
+else if(h.startsWith('526172211a07')){type='RAR ARCHIVE';category='Archive';desc='RAR compressed archive'}
+else if(h.startsWith('7364626f')||h.startsWith('53514c69')){type='SQLITE DATABASE';category='Database';desc='SQLite3 database file'}
+else if(h.startsWith('efbbbf')){type='UTF-8 TEXT FILE';category='Text';desc='Unicode text file with BOM'}
+else if(h.startsWith('313233')||h.startsWith('3132')){type='PLAIN TEXT FILE';category='Text';desc='ASCII plain text file'}
+else if(h.startsWith('cafebabe')){type='JAVA CLASS FILE';category='Executable';risk='MEDIUM';desc='Compiled Java bytecode'}
+const riskColor=risk==='HIGH'?'error':risk==='MEDIUM'?'warning':'success';
+out.innerHTML=`<span class="info">// FILE ANALYSIS REPORT</span>
+<span class="success">================================</span>
+File Name    : ${file.name}
+File Size    : ${(file.size/1024).toFixed(2)} KB
+Extension    : .${file.name.split('.').pop().toUpperCase()}
+<span class="warning">Magic Bytes  : ${hex}</span>
+<span class="success">Real Type    : ${type}</span>
+Category     : ${category}
+Description  : ${desc}
+Risk Level   : <span class="${riskColor}">${risk}</span>
+<span class="success">================================</span>
+${risk==='HIGH'?'<span class="error">// WARNING: Executable file detected — handle with caution!</span>':'<span class="success">// Analysis complete. File appears safe.</span>'}`;
+};
+reader.readAsArrayBuffer(file);
+}
+</script>
+</body>
+</html>

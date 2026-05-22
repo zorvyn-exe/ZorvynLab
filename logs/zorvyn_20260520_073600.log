@@ -1,0 +1,23 @@
+2026-05-20 07:36:00,099 [INFO] Server running at http://0.0.0.0:5000
+2026-05-20 07:36:00,129 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.0.2.15:5000
+2026-05-20 07:36:00,129 [INFO] [33mPress CTRL+C to quit[0m
+2026-05-20 07:36:00,991 [INFO] 127.0.0.1 - - [20/May/2026 07:36:00] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:03,050 [INFO] 127.0.0.1 - - [20/May/2026 07:36:03] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:03,239 [INFO] 127.0.0.1 - - [20/May/2026 07:36:03] "GET / HTTP/1.1" 200 -
+2026-05-20 07:36:05,081 [INFO] 127.0.0.1 - - [20/May/2026 07:36:05] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:07,013 [INFO] 127.0.0.1 - - [20/May/2026 07:36:07] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:09,071 [INFO] 127.0.0.1 - - [20/May/2026 07:36:09] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:10,984 [INFO] 127.0.0.1 - - [20/May/2026 07:36:10] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:12,995 [INFO] 127.0.0.1 - - [20/May/2026 07:36:12] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:14,977 [INFO] 127.0.0.1 - - [20/May/2026 07:36:14] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:17,011 [INFO] 127.0.0.1 - - [20/May/2026 07:36:17] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:19,002 [INFO] 127.0.0.1 - - [20/May/2026 07:36:19] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:20,999 [INFO] 127.0.0.1 - - [20/May/2026 07:36:20] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:23,067 [INFO] 127.0.0.1 - - [20/May/2026 07:36:23] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:24,998 [INFO] 127.0.0.1 - - [20/May/2026 07:36:24] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:27,002 [INFO] 127.0.0.1 - - [20/May/2026 07:36:27] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:29,061 [INFO] 127.0.0.1 - - [20/May/2026 07:36:29] "GET /api/stats HTTP/1.1" 200 -
+2026-05-20 07:36:31,082 [INFO] 127.0.0.1 - - [20/May/2026 07:36:31] "GET /api/stats HTTP/1.1" 200 -

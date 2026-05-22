@@ -1,0 +1,117 @@
+<style>
+#ns-wrap{font-family:'Courier New',monospace;background:#0a0f0a;color:#00ff41;padding:28px;border-radius:10px;border:1px solid #00ff4133;min-height:400px;}
+#ns-wrap h2{font-size:1.4rem;margin-bottom:6px;color:#00ff41;letter-spacing:2px;}
+#ns-wrap .subtitle{color:#555;font-size:0.8rem;margin-bottom:24px;}
+.ns-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.ns-input{background:#111;border:1px solid #00ff4155;color:#00ff41;padding:10px 14px;border-radius:6px;font-family:'Courier New',monospace;font-size:0.9rem;flex:1;min-width:160px;outline:none;}
+.ns-input::placeholder{color:#333;}
+.ns-input:focus{border-color:#00ff41;}
+.ns-btn{background:transparent;border:1px solid #00ff41;color:#00ff41;padding:10px 22px;border-radius:6px;font-family:'Courier New',monospace;font-size:0.9rem;cursor:pointer;letter-spacing:1px;transition:0.2s;}
+.ns-btn:hover{background:#00ff4122;}
+.ns-btn:disabled{opacity:0.4;cursor:not-allowed;}
+#ns-terminal{background:#050f05;border:1px solid #00ff4122;border-radius:6px;padding:16px;min-height:220px;max-height:380px;overflow-y:auto;font-size:0.85rem;line-height:1.7;}
+.ns-line-ok{color:#00ff41;}
+.ns-line-closed{color:#333;}
+.ns-line-info{color:#4fd1ff;}
+.ns-line-err{color:#ff4444;}
+.ns-line-head{color:#ffcc00;font-weight:bold;}
+.ns-summary{margin-top:16px;padding:12px 16px;background:#050f05;border:1px solid #00ff4133;border-radius:6px;display:none;font-size:0.88rem;}
+.ns-summary span{color:#00ff41;font-weight:bold;}
+.blink{animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+</style>
+
+<div id="ns-wrap">
+  <h2>[ NETWORK SCANNER ]</h2>
+  <p class="subtitle">// Defensive Port Scanner — Zorvyn Lab Module 03</p>
+
+  <div class="ns-row">
+    <input class="ns-input" id="ns-host" placeholder="Target: e.g. 127.0.0.1 or scanme.nmap.org" />
+    <input class="ns-input" id="ns-ports" placeholder="Ports: 22,80,443,3389,8080" style="flex:0.8;" />
+    <button class="ns-btn" id="ns-scan-btn" onclick="startScan()">[ SCAN ]</button>
+  </div>
+
+  <div id="ns-terminal">
+    <span class="ns-line-info">// Zorvyn Network Scanner ready.</span><br>
+    <span class="ns-line-info">// Enter target IP or hostname and hit SCAN.</span><br>
+  </div>
+
+  <div class="ns-summary" id="ns-summary">
+    Target: <span id="sum-host"></span> &nbsp;|&nbsp;
+    Scanned: <span id="sum-total"></span> ports &nbsp;|&nbsp;
+    Open: <span id="sum-open"></span> &nbsp;|&nbsp;
+    Closed: <span id="sum-closed"></span>
+  </div>
+</div>
+
+<script>
+async function startScan() {
+  const host = document.getElementById('ns-host').value.trim();
+  const ports = document.getElementById('ns-ports').value.trim() || '22,80,443,3389,8080,21,23,3306';
+  const term = document.getElementById('ns-terminal');
+  const btn = document.getElementById('ns-scan-btn');
+  const summary = document.getElementById('ns-summary');
+
+  if (!host) { appendLine(term, '// ERROR: Enter a target host.', 'ns-line-err'); return; }
+
+  term.innerHTML = '';
+  summary.style.display = 'none';
+  btn.disabled = true;
+
+  appendLine(term, `// Initializing scan...`, 'ns-line-info');
+  appendLine(term, `// Target  : ${host}`, 'ns-line-info');
+  appendLine(term, `// Ports   : ${ports}`, 'ns-line-info');
+  appendLine(term, `// Status  : Scanning <span class="blink">▋</span>`, 'ns-line-info');
+
+  try {
+    const res = await fetch('/api/network-scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ host, ports })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      appendLine(term, `// ERROR: ${data.error}`, 'ns-line-err');
+      btn.disabled = false;
+      return;
+    }
+
+    term.innerHTML = '';
+    appendLine(term, `┌─────────────────────────────────────────┐`, 'ns-line-head');
+    appendLine(term, `│        ZORVYN LAB — SCAN RESULTS        │`, 'ns-line-head');
+    appendLine(term, `└─────────────────────────────────────────┘`, 'ns-line-head');
+    appendLine(term, `HOST     : ${data.host}`, 'ns-line-info');
+    appendLine(term, `SCANNED  : ${data.scanned} ports`, 'ns-line-info');
+    appendLine(term, `─────────────────────────────────────────`, 'ns-line-info');
+
+    const portList = ports.split(',').map(p => parseInt(p.trim())).filter(n => !isNaN(n));
+    portList.forEach(p => {
+      if (data.open.includes(p)) {
+        appendLine(term, `  PORT ${String(p).padEnd(6)} ██ OPEN    ✔`, 'ns-line-ok');
+      } else {
+        appendLine(term, `  PORT ${String(p).padEnd(6)} ░░ CLOSED`, 'ns-line-closed');
+      }
+    });
+
+    appendLine(term, `─────────────────────────────────────────`, 'ns-line-info');
+    appendLine(term, `OPEN PORTS  : ${data.open.length > 0 ? data.open.join(', ') : 'None'}`, 'ns-line-ok');
+    appendLine(term, `SCAN STATUS : COMPLETE ✔`, 'ns-line-ok');
+
+    document.getElementById('sum-host').textContent = data.host;
+    document.getElementById('sum-total').textContent = data.scanned;
+    document.getElementById('sum-open').textContent = data.open.length;
+    document.getElementById('sum-closed').textContent = data.closed;
+    summary.style.display = 'block';
+
+  } catch(e) {
+    appendLine(term, `// FATAL: ${e.message}`, 'ns-line-err');
+  }
+  btn.disabled = false;
+}
+
+function appendLine(el, text, cls) {
+  el.innerHTML += `<span class="${cls}">${text}</span><br>`;
+  el.scrollTop = el.scrollHeight;
+}
+</script>

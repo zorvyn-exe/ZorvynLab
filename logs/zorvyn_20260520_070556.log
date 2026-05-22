@@ -1,0 +1,9 @@
+2026-05-20 07:05:56,359 [INFO] Server running at http://0.0.0.0:5000
+2026-05-20 07:05:56,469 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.0.2.15:5000
+2026-05-20 07:05:56,469 [INFO] [33mPress CTRL+C to quit[0m
+2026-05-20 07:06:02,876 [INFO] 127.0.0.1 - - [20/May/2026 07:06:02] "GET / HTTP/1.1" 200 -
+2026-05-20 07:06:03,529 [INFO] 127.0.0.1 - - [20/May/2026 07:06:03] "GET /static/css/style.css HTTP/1.1" 200 -
+2026-05-20 07:06:03,582 [INFO] 127.0.0.1 - - [20/May/2026 07:06:03] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
